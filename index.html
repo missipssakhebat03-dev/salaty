@@ -190,6 +190,7 @@ img,svg{display:block;max-width:100%}
 
 /* ============ LAYOUT ============ */
 section{padding:120px 6vw;position:relative}
+section[id]{scroll-margin-top:90px}
 .wrap{max-width:1240px;margin:0 auto;width:100%}
 .eyebrow{
   display:inline-flex;align-items:center;gap:9px;
@@ -1324,8 +1325,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
         <p>Free with ads. No account needed. Live GPS prayer times, Qibla &amp; Masjid Finder, Sabha tasbih and daily schedule — available now for Android. iOS is coming soon.</p>
 
         <div class="dl-buttons">
-          <!-- Android: direct APK (real download) -->
-          <a href="app/salaty.apk" class="dl-btn apk" id="apkBtn" download>
+          <!-- Android: direct APK (real download from GitHub Releases) -->
+          <a href="https://github.com/missipssakhebat03-dev/salaty/releases/download/salaty/salaty.apk"
+             class="dl-btn apk" id="apkBtn" download target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
             <span><small>Direct install · Android 8+</small><strong>Download APK</strong></span>
           </a>
@@ -1388,7 +1390,7 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
           <span class="rate-avg" id="rateAvg">—</span>
           <div class="rate-meta">
             <div class="rate-stars-static" id="rateStaticStars">☆☆☆☆☆</div>
-            <div><strong id="rateCount">—</strong> ratings · <span id="rateUserText">Be the first to rate</span></div>
+            <div><strong id="rateCount">—</strong> ratings · <span id="rateUserText">Tap a star to rate</span></div>
           </div>
         </div>
 
@@ -1500,14 +1502,52 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- PRELOADER ---------- */
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      document.getElementById('preloader').classList.add('done');
-    }, 550);
-  });
+  /* ============================================================
+     CONFIG
+     ============================================================ */
+  var DOWNLOAD_URL = 'https://github.com/missipssakhebat03-dev/salaty/releases/download/salaty/salaty.apk';
+  var PLAY_STORE_URL = ''; // <-- set this when the app is published on Google Play
 
-  /* ---------- SCROLL PROGRESS + NAV ---------- */
+  /* ============================================================
+     TOASTS
+     ============================================================ */
+  var toastWrap = document.createElement('div');
+  toastWrap.className = 'toast-wrap';
+  document.body.appendChild(toastWrap);
+
+  function showToast(msg, icon) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    var ic = document.createElement('span');
+    ic.className = 't-ic';
+    ic.textContent = icon || '✓';
+    var tx = document.createElement('span');
+    tx.textContent = msg;
+    t.appendChild(ic);
+    t.appendChild(tx);
+    toastWrap.appendChild(t);
+    setTimeout(function () {
+      t.classList.add('hide');
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 320);
+    }, 2600);
+  }
+
+  /* ============================================================
+     PRELOADER
+     ============================================================ */
+  function hidePreloader() {
+    var pre = document.getElementById('preloader');
+    if (pre) pre.classList.add('done');
+  }
+  window.addEventListener('load', function () {
+    setTimeout(hidePreloader, 550);
+  });
+  // safety net if 'load' never fires (e.g. blocked asset)
+  setTimeout(hidePreloader, 4000);
+
+  /* ============================================================
+     SCROLL PROGRESS + NAV
+     ============================================================ */
   var progress = document.getElementById('progress');
   var nav = document.getElementById('nav');
 
@@ -1515,13 +1555,15 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     var doc = document.documentElement;
     var max = doc.scrollHeight - doc.clientHeight;
     var pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
-    progress.style.width = pct + '%';
-    nav.classList.toggle('scrolled', window.scrollY > 30);
+    if (progress) progress.style.width = pct + '%';
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 30);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- SCROLL REVEAL ---------- */
+  /* ============================================================
+     SCROLL REVEAL
+     ============================================================ */
   var revealEls = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var revealObs = new IntersectionObserver(function (entries) {
@@ -1537,7 +1579,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     revealEls.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* ---------- NAV SCROLL SPY ---------- */
+  /* ============================================================
+     NAV SCROLL SPY
+     ============================================================ */
   var navLinks = document.querySelectorAll('.nav-links a');
   var spySections = ['features', 'screens', 'download', 'rate', 'faq'];
   if ('IntersectionObserver' in window) {
@@ -1556,7 +1600,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     });
   }
 
-  /* ---------- PHONE LIVE COUNTDOWN ---------- */
+  /* ============================================================
+     HERO PHONE LIVE COUNTDOWN
+     ============================================================ */
   var phoneCountdown = document.getElementById('phoneCountdown');
   var totalSeconds = 9 * 3600 + 48 * 60 + 44;
   setInterval(function () {
@@ -1571,7 +1617,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
       String(s).padStart(2, '0');
   }, 1000);
 
-  /* ---------- HERO PHONE 3D TILT ---------- */
+  /* ============================================================
+     HERO PHONE 3D TILT
+     ============================================================ */
   var tilt = document.getElementById('tilt');
   if (tilt && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
     window.addEventListener('mousemove', function (e) {
@@ -1585,7 +1633,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     });
   }
 
-  /* ---------- HERO PARALLAX ---------- */
+  /* ============================================================
+     HERO PARALLAX
+     ============================================================ */
   var heroVisual = document.querySelector('.hero-visual');
   if (heroVisual && !reduceMotion) {
     window.addEventListener('scroll', function () {
@@ -1594,7 +1644,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     }, { passive: true });
   }
 
-  /* ---------- FEATURE CARD 3D TILT + SPOTLIGHT ---------- */
+  /* ============================================================
+     FEATURE CARDS — 3D TILT + SPOTLIGHT
+     ============================================================ */
   var featureCards = document.querySelectorAll('.f-card');
   featureCards.forEach(function (card) {
     var rect = null;
@@ -1624,7 +1676,9 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
     });
   });
 
-  /* ---------- MAGNETIC BUTTONS + RIPPLE ---------- */
+  /* ============================================================
+     MAGNETIC BUTTONS + RIPPLE
+     ============================================================ */
   document.querySelectorAll('.magnetic').forEach(function (btn) {
     btn.addEventListener('mousemove', function (e) {
       if (reduceMotion) return;
@@ -1650,11 +1704,13 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
       span.style.left = (e.clientX - r.left - size / 2) + 'px';
       span.style.top = (e.clientY - r.top - size / 2) + 'px';
       btn.appendChild(span);
-      setTimeout(function () { span.remove(); }, 700);
+      setTimeout(function () { if (span.parentNode) span.parentNode.removeChild(span); }, 700);
     });
   });
 
-  /* ============ SCREENSHOTS SHOWCASE ============ */
+  /* ============================================================
+     SCREENSHOTS SHOWCASE
+     ============================================================ */
   var SCREENS = [
     {
       num: '01',
@@ -1918,238 +1974,374 @@ footer{border-top:1px solid var(--line);padding:64px 6vw 40px;position:relative;
       });
     }
 
-    /* init */
+    /* boot */
     show(0);
   }
 
-  /* ============ TOASTS ============ */
-  function toast(msg, ic) {
-    var wrap = document.querySelector('.toast-wrap');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.className = 'toast-wrap';
-      document.body.appendChild(wrap);
-    }
-    var el = document.createElement('div');
-    el.className = 'toast';
-    var icon = document.createElement('span');
-    icon.className = 't-ic';
-    icon.textContent = ic || '✓';
-    var txt = document.createElement('span');
-    txt.textContent = msg;
-    el.appendChild(icon);
-    el.appendChild(txt);
-    wrap.appendChild(el);
-    setTimeout(function () {
-      el.classList.add('hide');
-      setTimeout(function () { el.remove(); }, 320);
-    }, 2600);
-  }
-
-  /* ============ DOWNLOAD SECTION COUNTERS ============ */
-  /* Static values — the hero counters above are hard-coded to "1k" and "4.1". */
-  var STATIC_TOTAL = 1000;
-  var STATIC_ANDROID = 1000;
+  /* ============================================================
+     DOWNLOAD COUNTERS  (localStorage-based, no backend needed)
+     ============================================================ */
+  var DL_KEY = 'salaty_downloads_v1';
+  var DL_BASE = 1000; /* starting count shown on the page */
 
   var statTotal = document.getElementById('statTotal');
   var statAndroid = document.getElementById('statAndroid');
-  if (statTotal) statTotal.textContent = STATIC_TOTAL.toLocaleString('en-US');
-  if (statAndroid) statAndroid.textContent = STATIC_ANDROID.toLocaleString('en-US');
-
+  var statIos = document.getElementById('statIos');
+  var heroDownloads = document.getElementById('heroDownloads');
   var apkBtn = document.getElementById('apkBtn');
+  var playBtn = document.getElementById('playBtn');
+  var iosBtn = document.getElementById('iosBtn');
+
+  function formatNum(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+  function compactNum(n) {
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(n);
+  }
+
+  function getLocalDownloads() {
+    var n = 0;
+    try { n = parseInt(window.localStorage.getItem(DL_KEY) || '0', 10); } catch (e) { n = 0; }
+    return isNaN(n) ? 0 : n;
+  }
+  function bumpLocalDownloads() {
+    var n = getLocalDownloads() + 1;
+    try { window.localStorage.setItem(DL_KEY, String(n)); } catch (e) {}
+    return n;
+  }
+  function totalDownloads() {
+    return DL_BASE + getLocalDownloads();
+  }
+
+  function countUp(el, target, dur, formatter) {
+    if (!el) return;
+    if (reduceMotion) { el.textContent = formatter(target); return; }
+    var start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var p = Math.min((now - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatter(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = formatter(target);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* hero counter animates right away */
+  setTimeout(function () {
+    countUp(heroDownloads, totalDownloads(), 1200, compactNum);
+  }, 700);
+
+  /* the stats panel animates when it scrolls into view */
+  var dlStats = document.getElementById('dlStats');
+  var statsDone = false;
+  function runDlStats() {
+    if (statsDone) return;
+    statsDone = true;
+    var total = totalDownloads();
+    countUp(statTotal, total, 1500, formatNum);
+    countUp(statAndroid, total, 1500, formatNum);
+    if (statIos) statIos.textContent = 'Soon';
+  }
+  if (dlStats && 'IntersectionObserver' in window) {
+    var statsObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          runDlStats();
+          statsObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    statsObs.observe(dlStats);
+  } else {
+    runDlStats();
+  }
+
+  /* --- direct APK download --- */
   if (apkBtn) {
+    apkBtn.setAttribute('href', DOWNLOAD_URL);
     apkBtn.addEventListener('click', function () {
-      toast('Downloading Salaty APK…', '⬇');
+      bumpLocalDownloads();
+      var total = totalDownloads();
+      if (statTotal) statTotal.textContent = formatNum(total);
+      if (statAndroid) statAndroid.textContent = formatNum(total);
+      if (heroDownloads) heroDownloads.textContent = compactNum(total);
+      showToast('Your APK download is starting…', '⬇');
     });
   }
 
-  ['playBtn', 'iosBtn'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', function (e) {
+  /* --- Google Play (activates automatically when PLAY_STORE_URL is set) --- */
+  if (playBtn) {
+    if (PLAY_STORE_URL) {
+      playBtn.setAttribute('href', PLAY_STORE_URL);
+      playBtn.classList.remove('soon');
+      playBtn.removeAttribute('aria-disabled');
+      playBtn.removeAttribute('tabindex');
+      playBtn.setAttribute('target', '_blank');
+      playBtn.setAttribute('rel', 'noopener');
+      var playStrong = playBtn.querySelector('strong');
+      if (playStrong) playStrong.textContent = 'Google Play';
+    } else {
+      playBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        showToast('Google Play release coming soon.', '⏳');
+      });
+    }
+  }
+
+  /* --- iOS --- */
+  if (iosBtn) {
+    iosBtn.addEventListener('click', function (e) {
       e.preventDefault();
-      toast(id === 'iosBtn' ? 'iOS version is coming soon' : 'Google Play listing coming soon', '⏳');
+      showToast('iOS version is coming soon.', '📱');
     });
-  });
+  }
 
-  /* ============ RATING WIDGET ============ */
-  var BASE_AVG = 4.1;
-  var BASE_COUNT = 128;
-  var BASE_TOTAL = BASE_AVG * BASE_COUNT;
+  /* ============================================================
+     RATING
+     ============================================================ */
+  var RATE_KEY = 'salaty_rating_v1';
+  var RATE_BASE_COUNT = 32;
+  var RATE_BASE_SUM = 131.2; /* ≈ 4.1 average */
 
-  var rateStars = Array.prototype.slice.call(document.querySelectorAll('.rate-star'));
+  var rateStarsEl = document.getElementById('rateStars');
   var rateAvgEl = document.getElementById('rateAvg');
   var rateCountEl = document.getElementById('rateCount');
-  var rateStaticStars = document.getElementById('rateStaticStars');
   var rateUserText = document.getElementById('rateUserText');
+  var rateStatic = document.getElementById('rateStaticStars');
   var rateThanks = document.getElementById('rateThanks');
+  var heroRating = document.getElementById('heroRating');
 
-  var userRating = 0;
-  try {
-    var stored = localStorage.getItem('salaty_rating');
-    if (stored) userRating = parseInt(stored, 10) || 0;
-  } catch (e) { /* ignore */ }
+  var rateStarBtns = rateStarsEl
+    ? Array.prototype.slice.call(rateStarsEl.querySelectorAll('.rate-star'))
+    : [];
+
+  function loadRating() {
+    try {
+      var raw = window.localStorage.getItem(RATE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (d && typeof d.value === 'number' && d.value >= 1 && d.value <= 5) return d;
+    } catch (e) {}
+    return null;
+  }
+  function saveRating(d) {
+    try { window.localStorage.setItem(RATE_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+
+  function paintSelected(value) {
+    rateStarBtns.forEach(function (b) {
+      var v = parseInt(b.dataset.value, 10);
+      b.classList.toggle('selected', v <= value);
+    });
+  }
 
   function renderRating() {
-    var count = BASE_COUNT + (userRating ? 1 : 0);
-    var total = BASE_TOTAL + (userRating || 0);
-    var avg = total / count;
+    var user = loadRating();
+    var count = RATE_BASE_COUNT + (user ? 1 : 0);
+    var sum = RATE_BASE_SUM + (user ? user.value : 0);
+    var avg = count > 0 ? sum / count : 0;
 
     if (rateAvgEl) rateAvgEl.textContent = avg.toFixed(1);
-    if (rateCountEl) rateCountEl.textContent = count.toLocaleString('en-US');
+    if (rateCountEl) rateCountEl.textContent = count;
+    if (heroRating) heroRating.textContent = avg.toFixed(1);
 
-    if (rateStaticStars) {
-      var full = Math.round(avg);
-      rateStaticStars.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
+    if (rateStatic) {
+      var full = Math.max(0, Math.min(5, Math.round(avg)));
+      rateStatic.textContent = '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full);
     }
 
     if (rateUserText) {
-      rateUserText.textContent = userRating ? 'You rated ' + userRating + ' ★' : 'Tap a star to rate';
+      rateUserText.textContent = user ? ('You rated ' + user.value + ' ★') : 'Tap a star to rate';
     }
 
-    rateStars.forEach(function (st) {
-      st.classList.toggle('selected', parseInt(st.dataset.value, 10) <= userRating);
-    });
+    paintSelected(user ? user.value : 0);
   }
 
-  if (rateStars.length) {
-    rateStars.forEach(function (star) {
-      var v = parseInt(star.dataset.value, 10);
+  rateStarBtns.forEach(function (b) {
+    var v = parseInt(b.dataset.value, 10);
 
-      star.addEventListener('mouseenter', function () {
-        rateStars.forEach(function (s2) {
-          s2.classList.toggle('hovered', parseInt(s2.dataset.value, 10) <= v);
-        });
-      });
-      star.addEventListener('mouseleave', function () {
-        rateStars.forEach(function (s2) { s2.classList.remove('hovered'); });
-      });
-
-      star.addEventListener('click', function () {
-        userRating = v;
-        try { localStorage.setItem('salaty_rating', String(v)); } catch (e) { /* ignore */ }
-
-        rateStars.forEach(function (s2) { s2.classList.remove('hovered'); });
-        renderRating();
-
-        star.classList.remove('pop');
-        void star.offsetWidth;
-        star.classList.add('pop');
-
-        if (rateThanks) {
-          rateThanks.textContent = 'JazakAllah khair! Your ' + v + '★ rating was recorded.';
-          rateThanks.classList.remove('show');
-          void rateThanks.offsetWidth;
-          rateThanks.classList.add('show');
-        }
-        toast('Thanks for rating Salaty ' + v + '★', '★');
+    b.addEventListener('mouseenter', function () {
+      rateStarBtns.forEach(function (x) {
+        x.classList.toggle('hovered', parseInt(x.dataset.value, 10) <= v);
       });
     });
+    b.addEventListener('mouseleave', function () {
+      rateStarBtns.forEach(function (x) { x.classList.remove('hovered'); });
+    });
 
-    renderRating();
-  }
+    b.addEventListener('click', function () {
+      saveRating({ value: v, ts: Date.now() });
+      renderRating();
 
-  /* ============ FAQ ACCORDION ============ */
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      b.classList.add('pop');
+
+      if (rateThanks) {
+        rateThanks.textContent = 'JazakAllah khair! You rated Salaty ' + v + ' star' + (v > 1 ? 's' : '') + '.';
+        rateThanks.classList.remove('show');
+        void rateThanks.offsetWidth;
+        rateThanks.classList.add('show');
+      }
+      showToast('Thanks for rating Salaty ' + v + '★', '★');
+    });
+  });
+
+  renderRating();
+
+  /* ============================================================
+     FAQ ACCORDION
+     ============================================================ */
   document.querySelectorAll('.faq-item').forEach(function (item) {
     var q = item.querySelector('.faq-q');
     var a = item.querySelector('.faq-a');
     if (!q || !a) return;
 
+    q.setAttribute('aria-expanded', 'false');
+
     q.addEventListener('click', function () {
       var isOpen = item.classList.contains('open');
 
+      /* close the others (accordion behaviour) */
       document.querySelectorAll('.faq-item.open').forEach(function (other) {
-        if (other !== item) {
-          other.classList.remove('open');
-          var oa = other.querySelector('.faq-a');
-          if (oa) oa.style.maxHeight = '0px';
-        }
+        if (other === item) return;
+        other.classList.remove('open');
+        var oa = other.querySelector('.faq-a');
+        if (oa) oa.style.maxHeight = '0px';
+        var oq = other.querySelector('.faq-q');
+        if (oq) oq.setAttribute('aria-expanded', 'false');
       });
 
       if (isOpen) {
         item.classList.remove('open');
         a.style.maxHeight = '0px';
+        q.setAttribute('aria-expanded', 'false');
       } else {
         item.classList.add('open');
         a.style.maxHeight = a.scrollHeight + 'px';
+        q.setAttribute('aria-expanded', 'true');
       }
     });
   });
 
-  /* ============ CURSOR GLOW ============ */
-  var glow = document.getElementById('cursorGlow');
-  if (glow && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var gx = 0, gy = 0, cx = 0, cy = 0;
+  /* keep an open FAQ answer sized correctly after resize */
+  window.addEventListener('resize', function () {
+    document.querySelectorAll('.faq-item.open').forEach(function (item) {
+      var a = item.querySelector('.faq-a');
+      if (a) a.style.maxHeight = a.scrollHeight + 'px';
+    });
+  });
+
+  /* ============================================================
+     CURSOR GLOW
+     ============================================================ */
+  var cursorGlow = document.getElementById('cursorGlow');
+  if (cursorGlow && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var gx = window.innerWidth / 2;
+    var gy = window.innerHeight / 2;
+    var cx = gx;
+    var cy = gy;
+    var glowOn = false;
+
     window.addEventListener('mousemove', function (e) {
       gx = e.clientX;
       gy = e.clientY;
-      glow.style.opacity = '1';
+      if (!glowOn) {
+        glowOn = true;
+        cursorGlow.style.opacity = '1';
+      }
     }, { passive: true });
+
+    document.addEventListener('mouseleave', function () {
+      glowOn = false;
+      cursorGlow.style.opacity = '0';
+    });
 
     (function glowLoop() {
       cx += (gx - cx) * 0.12;
       cy += (gy - cy) * 0.12;
-      glow.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+      cursorGlow.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
       requestAnimationFrame(glowLoop);
     })();
   }
 
-  /* ============ BACKGROUND PARTICLES ============ */
+  /* ============================================================
+     FX CANVAS — floating dust particles
+     ============================================================ */
   var canvas = document.getElementById('fxCanvas');
-  if (canvas && !reduceMotion) {
+  if (canvas && !reduceMotion && canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = 0, H = 0, dots = [];
+    var W = 0;
+    var H = 0;
+    var particles = [];
+    var rafId = null;
 
-    function sizeCanvas() {
+    function resizeCanvas() {
       W = window.innerWidth;
       H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
       canvas.style.width = W + 'px';
       canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function makeDots() {
-      var n = Math.min(70, Math.round((W * H) / 26000));
-      dots = [];
-      for (var i = 0; i < n; i++) {
-        dots.push({
+    function makeParticles() {
+      particles = [];
+      var count = Math.min(48, Math.max(16, Math.round(W / 34)));
+      for (var i = 0; i < count; i++) {
+        var r = Math.random();
+        particles.push({
           x: Math.random() * W,
           y: Math.random() * H,
-          r: Math.random() * 1.6 + 0.5,
-          vx: (Math.random() - 0.5) * 0.16,
-          vy: (Math.random() - 0.5) * 0.16,
-          a: Math.random() * 0.45 + 0.15
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -(Math.random() * 0.28 + 0.08),
+          a: Math.random() * 0.45 + 0.18,
+          hue: r < 0.45 ? '46,230,168' : (r < 0.8 ? '124,108,255' : '244,201,121')
         });
       }
     }
 
-    sizeCanvas();
-    makeDots();
-    window.addEventListener('resize', function () { sizeCanvas(); makeDots(); });
-
-    (function draw() {
-      if (!document.hidden) {
-        ctx.clearRect(0, 0, W, H);
-        for (var i = 0; i < dots.length; i++) {
-          var d = dots[i];
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < -10) d.x = W + 10;
-          if (d.x > W + 10) d.x = -10;
-          if (d.y < -10) d.y = H + 10;
-          if (d.y > H + 10) d.y = -10;
-
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(46,230,168,' + d.a + ')';
-          ctx.fill();
-        }
+    function draw() {
+      if (document.hidden) {
+        rafId = requestAnimationFrame(draw);
+        return;
       }
-      requestAnimationFrame(draw);
-    })();
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + p.hue + ',' + p.a + ')';
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(draw);
+    }
+
+    resizeCanvas();
+    makeParticles();
+    draw();
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        resizeCanvas();
+        makeParticles();
+      }, 180);
+    });
   }
 
 })();
